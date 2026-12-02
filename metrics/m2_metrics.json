@@ -1,0 +1,48 @@
+{
+  "module": "M2",
+  "task": "blood and stain segmentation (pixel masks)",
+  "dataset": {
+    "name": "Roboflow Universe blood_segmentation (workspace blood-3pyjx)",
+    "license": "CC BY 4.0 (cite the project page)",
+    "images": 2362,
+    "images_without_label": 300,
+    "median_coverage_pct": 9.61,
+    "similar_image_groups": 2153,
+    "images_with_near_duplicate": 268,
+    "split_by_group": {
+      "train": 1707,
+      "test": 354,
+      "val": 301
+    }
+  },
+  "model": "yolo26s-seg.pt",
+  "epochs_max": 40,
+  "imgsz": 640,
+  "confidence_threshold_chosen_on_val": 0.25,
+  "results_test": {
+    "YOLO26-seg": {
+      "precision": 0.808,
+      "recall": 0.7195,
+      "dice_f1": 0.7612,
+      "iou": 0.6144,
+      "mean_image_iou": 0.6296,
+      "coverage_error_pct_points": 5.357,
+      "n_images": 354
+    },
+    "HSV (color_segment.py)": {
+      "precision": 0.2736,
+      "recall": 0.0833,
+      "dice_f1": 0.1277,
+      "iou": 0.0682,
+      "mean_image_iou": 0.0883,
+      "coverage_error_pct_points": 15.167,
+      "n_images": 354
+    }
+  },
+  "hsv_comparison_note": "HSV evaluated with its slider range disabled; only the built-in fresh, dried and dark ranges and exclusions were active.",
+  "notes": [
+    "Many dataset images show blood on people (wounds), so surface-stain performance should be checked on staged photos.",
+    "Ultralytics YOLO is released under AGPL-3.0; check the terms if the app is distributed.",
+    "SAM 3 text-prompt comparison from the plan is not part of this notebook."
+  ]
+}

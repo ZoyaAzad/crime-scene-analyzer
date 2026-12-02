@@ -1,4 +1,28 @@
+# existing
 venv/
 __pycache__/
 *.pyc
 reports/
+
+# python and editor junk
+.venv/
+.ipynb_checkpoints/
+Thumbs.db
+
+# trained weights (too large for Git, kept on Drive)
+models/*.pt
+models/*.pth
+models/*.joblib
+
+# datasets and extracted frames (large, and each has its own license)
+/data/
+/datasets/
+/frames/
+*.zip
+
+# secrets
+.env
+*.key
+!models/event_classifier_frozen.joblib
+out/
+structure.txt
