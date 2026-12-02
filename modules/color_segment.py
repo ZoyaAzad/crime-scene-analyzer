@@ -137,3 +137,6 @@ def segment_color(image, lower, upper, use_builtin_ranges=True):
 
 
     return result, clean_mask, len(significant), coverage
+
+
+
