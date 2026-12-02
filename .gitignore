@@ -2,3 +2,10 @@ venv/
 __pycache__/
 *.pyc
 reports/
+models/m7_adapter/
+data/
+models/**/checkpoints/
+*.wav
+*.m4a
+*.aac
+*.mp4

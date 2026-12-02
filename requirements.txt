@@ -1,0 +1,8 @@
+faster-whisper
+rapidfuzz
+ultralytics
+transformers
+peft
+accelerate
+torch
+huggingface_hub

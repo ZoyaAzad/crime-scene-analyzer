@@ -1,0 +1,128 @@
+{
+  "module": "M8",
+  "models": [
+    "small"
+  ],
+  "results": {
+    "small": {
+      "clean": {
+        "wer_librispeech": 0.0334,
+        "command_accuracy_synthetic": 0.62,
+        "false_trigger_rate_librispeech": 0.0
+      },
+      "noise_20dB": {
+        "wer_librispeech": 0.0364,
+        "command_accuracy_synthetic": 0.52,
+        "false_trigger_rate_librispeech": 0.0
+      },
+      "noise_10dB": {
+        "wer_librispeech": 0.0713,
+        "command_accuracy_synthetic": 0.56,
+        "false_trigger_rate_librispeech": 0.0
+      },
+      "noise_5dB": {
+        "wer_librispeech": 0.1077,
+        "command_accuracy_synthetic": 0.56,
+        "false_trigger_rate_librispeech": 0.0
+      }
+    }
+  },
+  "own_voice_results": {
+    "small": {
+      "clean": {
+        "command_accuracy_own_voice": 1.0,
+        "clips": 27
+      },
+      "noise_20dB": {
+        "command_accuracy_own_voice": 1.0,
+        "clips": 27
+      },
+      "noise_10dB": {
+        "command_accuracy_own_voice": 0.6667,
+        "clips": 27
+      },
+      "noise_5dB": {
+        "command_accuracy_own_voice": 0.5185,
+        "clips": 27
+      }
+    }
+  },
+  "data": {
+    "wer": "LibriSpeech dev-clean, 30 utterances",
+    "commands": "50 synthetic clips from facebook/mms-tts-eng (one voice)"
+  },
+  "limitations": [
+    "Synthetic command clips (one TTS voice) were harder for Whisper than our own voice (62% vs 100% clean), so they are a stress test, not the headline number.",
+    "Noise is synthetic white noise added to clean clips; real rooms differ.",
+    "LibriSpeech is read English by US speakers, so accents like ours are not tested.",
+    "Speed was not measured here: Colab GPU speed does not represent a laptop.",
+    "Clips were cut automatically; a few friend clips were cut into three equal parts and not all were checked by listening.",
+    "False triggers with the command prompt on ordinary speech were not measured (0 of 30 without the prompt).",
+    "Only the small model was evaluated, on CPU; speed on a laptop was not measured."
+  ],
+  "evaluated_model_note": "Only the small model was evaluated, on CPU (int8). large-v3-turbo was not run.",
+  "own_voice": "9 commands x 3 takes, one speaker, phone recording converted to 16 kHz wav",
+  "command_eval_v2": {
+    "model": "small",
+    "noise": "real recorded noise mixed at the stated SNRs",
+    "sets": [
+      "friend_noisy",
+      "friend_quiet",
+      "you_noisy",
+      "you_quiet"
+    ],
+    "plain": {
+      "clean": {
+        "friend_noisy": 0.7778,
+        "friend_quiet": 0.9259,
+        "you_noisy": 0.963,
+        "you_quiet": 1.0
+      },
+      "20dB": {
+        "friend_noisy": 0.8148,
+        "friend_quiet": 0.9259,
+        "you_noisy": 0.963,
+        "you_quiet": 1.0
+      },
+      "10dB": {
+        "friend_noisy": 0.7407,
+        "friend_quiet": 0.8889,
+        "you_noisy": 0.7037,
+        "you_quiet": 0.9259
+      },
+      "5dB": {
+        "friend_noisy": 0.7037,
+        "friend_quiet": 0.7778,
+        "you_noisy": 0.6667,
+        "you_quiet": 0.7778
+      }
+    },
+    "with_command_prompt": {
+      "clean": {
+        "friend_noisy": 0.8519,
+        "friend_quiet": 1.0,
+        "you_noisy": 1.0,
+        "you_quiet": 1.0
+      },
+      "20dB": {
+        "friend_noisy": 0.8519,
+        "friend_quiet": 1.0,
+        "you_noisy": 1.0,
+        "you_quiet": 1.0
+      },
+      "10dB": {
+        "friend_noisy": 0.8148,
+        "friend_quiet": 1.0,
+        "you_noisy": 1.0,
+        "you_quiet": 1.0
+      },
+      "5dB": {
+        "friend_noisy": 0.8148,
+        "friend_quiet": 0.963,
+        "you_noisy": 0.9259,
+        "you_quiet": 1.0
+      }
+    },
+    "note": "Phrases and the command prompt were changed after errors seen in the first test. you_quiet is the original recording set; you_noisy, friend_quiet and friend_noisy are new recordings."
+  }
+}
