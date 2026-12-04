@@ -37,6 +37,7 @@ for p in sorted(POSE_DIR.iterdir()):
 print(len(skipped), 'images not scored:', skipped)
 df = pd.DataFrame(rows)
 df['old_ok'], df['new_ok'], df['agree'] = df.old == df.truth, df.new == df.truth, df.old == df.new
+df.to_csv('metrics/m5_results.csv', index=False)
 
 print(f"\n{len(df)} images | old rule correct: {df.old_ok.mean():.2f} | keypoint method correct: {df.new_ok.mean():.2f} | the two agree: {df.agree.mean():.2f}")
 print('old rule gave no answer (no face):', int((df.old == 'no_face').sum()),
@@ -44,7 +45,7 @@ print('old rule gave no answer (no face):', int((df.old == 'no_face').sum()),
 print(pd.crosstab(df.truth, df.old, rownames=['truth'], colnames=['old rule']))
 print(pd.crosstab(df.truth, df.new, rownames=['truth'], colnames=['keypoints']))
 
-bad = df[(~df.agree) | (~df.new_ok)].head(16)
+bad = df[~df.new_ok]          # every image the keypoint method got wrong
 if len(bad):
     cols = 4; rws = int(np.ceil(len(bad) / cols))
     fig, axs = plt.subplots(rws, cols, figsize=(4 * cols, 4 * rws)); axs = np.atleast_1d(axs).ravel()
@@ -52,7 +53,7 @@ if len(bad):
     for ax, (_, b) in zip(axs, bad.iterrows()):
         if b.file in annotated: ax.imshow(cv2.cvtColor(annotated[b.file], cv2.COLOR_BGR2RGB))
         ax.set_title(f'{b.file}\ntruth {b.truth}\nold {b.old} | new {b.new}', fontsize=8)
-    plt.tight_layout(); plt.savefig('metrics/m5_disagreements.png', dpi=110)
+    plt.tight_layout(); plt.savefig('metrics/m5_keypoint_errors.png', dpi=110)
 print(bad[['file', 'truth', 'old', 'new', 'new_reason']].to_string(index=False))
 
 json.dump({'module': 'M5', 'model': MODEL_NAME + ' (pretrained, no training)', 'data': 'pat2echo posture dataset, static images (CC BY 4.0), one subject',
@@ -66,4 +67,4 @@ json.dump({'module': 'M5', 'model': MODEL_NAME + ' (pretrained, no training)', '
                            'COCO keypoint models are trained mostly on upright people; lying poses are a known weakness.',
                            'Standing vs seated needs visible knees; the method says unknown otherwise.']},
           open('metrics/m5_metrics.json', 'w'), indent=2)
-print('saved metrics/m5_metrics.json and metrics/m5_disagreements.png')
+print('saved metrics/m5_metrics.json, metrics/m5_keypoint_errors.png and metrics/m5_results.csv')

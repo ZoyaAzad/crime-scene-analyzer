@@ -1,0 +1,86 @@
+file,truth,old,new,new_reason,old_ok,new_ok,agree
+lie-2.jpg,lying,lying,lying,torso 75 deg from vertical,True,True,True
+lie-on-chair-feet-on-table-knee-up.jpg,lying,lying,lying,torso 80 deg from vertical,True,True,True
+lie.jpg,lying,lying,standing,"torso 27 deg, thigh ratio 1.10",True,False,False
+lying-face-down.jpg,lying,no_face,lying,torso 73 deg from vertical,False,True,False
+lying-feet-down.jpg,lying,lying,lying,torso 78 deg from vertical,True,True,True
+lying-feet-raised.jpg,lying,no_face,lying,torso 78 deg from vertical,False,True,False
+lying-fold-backward.jpg,lying,no_face,lying,torso 73 deg from vertical,False,True,False
+lying-fold.jpg,lying,no_face,lying,torso 71 deg from vertical,False,True,False
+lying-front.jpg,lying,lying,seated,"torso 44 deg, thigh ratio 0.19",True,False,False
+lying-knee-up.jpg,lying,no_face,lying,torso 89 deg from vertical,False,True,False
+lying-knee-up2.jpg,lying,no_face,lying,torso 87 deg from vertical,False,True,False
+lying-on-chair-feet-on-table.jpg,lying,seated,seated,"torso 53 deg, thigh ratio 0.23",False,False,True
+sit-back.jpg,seated,seated,seated,"torso 5 deg, thigh ratio 0.01",True,True,True
+sit-bend.jpg,seated,no_face,standing,"torso 31 deg, thigh ratio 3.55",False,False,False
+sit-both-knee-up.jpg,seated,seated,standing,"torso 36 deg, thigh ratio 1.36",True,False,False
+sit-feet-high.jpg,seated,seated,standing,"torso 32 deg, thigh ratio 1.29",True,False,False
+sit-feet-raised-shoulder-down.jpg,seated,no_face,standing,"torso 36 deg, thigh ratio 0.67",False,False,False
+sit-fold.jpg,seated,lying,seated,"torso 23 deg, thigh ratio 0.16",False,True,False
+sit-hands-up.jpg,seated,seated,seated,"torso 0 deg, thigh ratio 0.46",True,True,True
+sit-knee-raised.jpg,seated,seated,standing,"torso 16 deg, thigh ratio 1.08",True,False,False
+sit-knee-up-side.jpg,seated,seated,standing,"torso 32 deg, thigh ratio 0.94",True,False,False
+sit-knee-up.jpg,seated,seated,seated,"torso 8 deg, thigh ratio 0.08",True,True,True
+sit-lean-forward.jpg,seated,lying,seated,"torso 19 deg, thigh ratio 0.29",False,True,False
+sit-legs-elevated.jpg,seated,lying,seated,"torso 1 deg, thigh ratio 0.05",False,True,False
+sit-legs-stretched.jpg,seated,lying,standing,"torso 9 deg, thigh ratio 0.84",False,False,False
+sit-legs-stretched2.jpg,seated,seated,lying,torso 68 deg from vertical,True,False,False
+sit-legs-stretched3.jpg,seated,seated,seated,"torso 11 deg, thigh ratio 0.25",True,True,True
+sit-legs-up.jpg,seated,seated,standing,"torso 17 deg, thigh ratio 0.90",True,False,False
+sit-legs.jpg,seated,seated,standing,"torso 2 deg, thigh ratio 0.87",True,False,False
+sit-monk-knee-up-shoulder-down.jpg,seated,lying,seated,"torso 16 deg, thigh ratio 0.09",False,True,False
+sit-monk-knee-up.jpg,seated,seated,seated,"torso 2 deg, thigh ratio 0.38",True,True,True
+sit-monk.jpg,seated,seated,seated,"torso 6 deg, thigh ratio 0.08",True,True,True
+sit-on-bed-chest-raised.jpg,seated,lying,seated,"torso 34 deg, thigh ratio 0.26",False,True,False
+sit-openpose-2.jpg,seated,seated,seated,"torso 4 deg, thigh ratio 0.36",True,True,True
+sit-openpose.jpg,seated,seated,seated,"torso 10 deg, thigh ratio 0.45",True,True,True
+sit-shoulder-bent-knee-up.jpg,seated,seated,seated,"torso 8 deg, thigh ratio 0.37",True,True,True
+sit.jpg,seated,seated,seated,"torso 5 deg, thigh ratio 0.06",True,True,True
+sit3.jpg,seated,seated,seated,"torso 0 deg, thigh ratio 0.05",True,True,True
+sit4.jpg,seated,seated,seated,"torso 33 deg, thigh ratio 0.06",True,True,True
+sitting-knee-up.jpg,seated,seated,standing,"torso 30 deg, thigh ratio 0.87",True,False,False
+sitting-up3.jpg,seated,seated,seated,"torso 42 deg, thigh ratio 0.12",True,True,True
+stand-1.jpg,standing,seated,standing,"torso 4 deg, thigh ratio 0.76",False,True,False
+stand-2.jpg,standing,seated,standing,"torso 26 deg, thigh ratio 0.83",False,True,False
+stand-arms-out.jpg,standing,seated,standing,"torso 2 deg, thigh ratio 0.78",False,True,False
+stand-arms-raised.jpg,standing,seated,standing,"torso 1 deg, thigh ratio 0.85",False,True,False
+stand-bend-forward.jpg,standing,seated,standing,"torso 12 deg, thigh ratio 1.27",False,True,False
+stand-bend-sideways.jpg,standing,seated,standing,"torso 26 deg, thigh ratio 0.86",False,True,False
+stand-bend-slightly.jpg,standing,no_face,standing,"torso 32 deg, thigh ratio 0.91",False,True,False
+stand-elevated.jpg,standing,standing,standing,"torso 1 deg, thigh ratio 0.90",True,True,True
+stand-knee-bent-elevated.jpg,standing,standing,standing,"torso 0 deg, thigh ratio 0.55",True,True,True
+stand-knee-bent-elevated2.jpg,standing,standing,seated,"torso 9 deg, thigh ratio 0.46",True,False,False
+stand-knee-up-side.jpg,standing,standing,seated,"torso 7 deg, thigh ratio 0.41",True,False,False
+stand-knee-up.jpg,standing,seated,seated,"torso 5 deg, thigh ratio 0.03",False,False,True
+stand-knee-up1.jpg,standing,standing,seated,"torso 5 deg, thigh ratio 0.21",True,False,False
+stand-knee-up2.jpg,standing,standing,seated,"torso 10 deg, thigh ratio 0.04",True,False,False
+stand-knee-up3-ocluded.jpg,standing,standing,seated,"torso 4 deg, thigh ratio 0.24",True,False,False
+stand-lean-back1.jpg,standing,seated,standing,"torso 3 deg, thigh ratio 0.84",False,True,False
+stand-lean-back2.jpg,standing,seated,standing,"torso 8 deg, thigh ratio 0.86",False,True,False
+stand-lean-back3.jpg,standing,seated,standing,"torso 7 deg, thigh ratio 0.99",False,True,False
+stand-lean-backward.jpg,standing,standing,standing,"torso 26 deg, thigh ratio 0.86",True,True,True
+stand-lean-backward2.jpg,standing,standing,standing,"torso 3 deg, thigh ratio 0.99",True,True,True
+stand-lean-backward3.jpg,standing,seated,standing,"torso 27 deg, thigh ratio 0.85",False,True,False
+stand-lean-forward.jpg,standing,no_face,standing,"torso 23 deg, thigh ratio 0.84",False,True,False
+stand-lean-forward1.jpg,standing,seated,standing,"torso 13 deg, thigh ratio 1.15",False,True,False
+stand-lean-forward2.jpg,standing,seated,standing,"torso 46 deg, thigh ratio 0.85",False,True,False
+stand-lean-forward3.jpg,standing,seated,standing,"torso 51 deg, thigh ratio 0.70",False,True,False
+stand-lean-side1.jpg,standing,seated,standing,"torso 2 deg, thigh ratio 0.80",False,True,False
+stand-legs-apart.jpg,standing,standing,standing,"torso 1 deg, thigh ratio 0.71",True,True,True
+stand-legs-apart2.jpg,standing,seated,standing,"torso 6 deg, thigh ratio 0.71",False,True,False
+stand-legs-apart3.jpg,standing,seated,standing,"torso 0 deg, thigh ratio 0.83",False,True,False
+stand-legs-apart5.jpg,standing,seated,standing,"torso 1 deg, thigh ratio 0.81",False,True,False
+stand-legs-apart6.jpg,standing,seated,standing,"torso 4 deg, thigh ratio 0.71",False,True,False
+stand-legs-apart7.jpg,standing,seated,standing,"torso 6 deg, thigh ratio 0.75",False,True,False
+stand-legs-apart8.jpg,standing,seated,standing,"torso 2 deg, thigh ratio 0.74",False,True,False
+stand-legs-apart9.jpg,standing,seated,standing,"torso 0 deg, thigh ratio 0.74",False,True,False
+stand-legs-bow2.jpg,standing,seated,standing,"torso 2 deg, thigh ratio 0.59",False,True,False
+stand-legs-bow3.jpg,standing,seated,standing,"torso 10 deg, thigh ratio 0.64",False,True,False
+stand-legs-bow4.jpg,standing,seated,standing,"torso 5 deg, thigh ratio 0.68",False,True,False
+stand-one-leg-hidden.jpg,standing,standing,standing,"torso 7 deg, thigh ratio 0.85",True,True,True
+stand.jpg,standing,standing,standing,"torso 3 deg, thigh ratio 0.77",True,True,True
+stand3.jpg,standing,standing,standing,"torso 2 deg, thigh ratio 0.81",True,True,True
+stand4.jpg,standing,standing,standing,"torso 5 deg, thigh ratio 0.81",True,True,True
+stand5.jpg,standing,seated,standing,"torso 2 deg, thigh ratio 0.96",False,True,False
+stand6.jpg,standing,standing,unknown,"upright torso, knees not visible (standing vs seated undecidable)",True,False,False
+stand7.jpg,standing,seated,standing,"torso 3 deg, thigh ratio 0.79",False,True,False
