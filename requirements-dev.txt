@@ -1,0 +1,9 @@
+jiwer
+librosa
+soundfile
+evaluate
+rouge_score
+sacrebleu
+datasets
+pandas
+matplotlib

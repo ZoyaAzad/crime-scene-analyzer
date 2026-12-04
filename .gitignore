@@ -8,21 +8,25 @@ reports/
 .venv/
 .ipynb_checkpoints/
 Thumbs.db
-
 # trained weights (too large for Git, kept on Drive)
 models/*.pt
 models/*.pth
 models/*.joblib
-
 # datasets and extracted frames (large, and each has its own license)
 /data/
 /datasets/
 /frames/
 *.zip
-
 # secrets
 .env
 *.key
 !models/event_classifier_frozen.joblib
 out/
 structure.txt
+models/m7_adapter/
+data/
+models/**/checkpoints/
+*.wav
+*.m4a
+*.aac
+*.mp4

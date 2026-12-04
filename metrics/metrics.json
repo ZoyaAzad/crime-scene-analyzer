@@ -1,0 +1,39 @@
+{
+  "module": "M7",
+  "task": "forensic report sentences from detection triples",
+  "model": "Qwen/Qwen3-1.7B + LoRA (r=16)",
+  "train_data": "WebNLG v3.0 English train",
+  "train_examples": 12000,
+  "eval_data": "WebNLG dev, first 300 sets",
+  "dtype": "torch.float16",
+  "epochs": 1,
+  "seed": 42,
+  "results": {
+    "template": {
+      "rouge1": 0.5692,
+      "rouge2": 0.2962,
+      "rougeL": 0.4798,
+      "bleu": 23.57
+    },
+    "zero-shot Qwen3": {
+      "rouge1": 0.7023,
+      "rouge2": 0.4898,
+      "rougeL": 0.5876,
+      "bleu": 34.15,
+      "faithful_rate_rule_based": 0.84
+    },
+    "fine-tuned Qwen3": {
+      "rouge1": 0.8424,
+      "rouge2": 0.6557,
+      "rougeL": 0.7343,
+      "bleu": 60.08,
+      "faithful_rate_rule_based": 0.8167
+    }
+  },
+  "limitations": [
+    "WebNLG text comes from DBpedia topics, not forensics.",
+    "ROUGE and BLEU measure similarity to WebNLG references, not forensic quality.",
+    "The rule-based faithfulness check is strict; the manual check on real detections is reported separately.",
+    "WebNLG license is CC BY-NC 4.0: academic, non-commercial use only."
+  ]
+}
