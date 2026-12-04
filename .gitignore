@@ -30,3 +30,6 @@ models/**/checkpoints/
 *.m4a
 *.aac
 *.mp4
+# my module outputs and downloaded weights
+*.pt
+*.safetensors

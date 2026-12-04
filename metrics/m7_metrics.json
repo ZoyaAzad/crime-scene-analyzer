@@ -4,7 +4,7 @@
   "model": "Qwen/Qwen3-1.7B + LoRA (r=16)",
   "train_data": "WebNLG v3.0 English train",
   "train_examples": 12000,
-  "eval_data": "WebNLG dev, first 300 sets",
+  "eval_data": "WebNLG dev, random sample of 300 sets (seed 42)",
   "dtype": "torch.float16",
   "epochs": 1,
   "seed": 42,

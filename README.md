@@ -57,4 +57,15 @@ Streamlit will automatically open it in your browser
 
 ---
 
+## Model weights (not in git)
+Download the shared folder: <DRIVE LINK>
+Put the files like this in the project root:
+- models/blood_seg_best.pt
+- models/event_classifier_ft.pt
+- models/tamper_seg.pt
+- models/m7_adapter/   (unzip the folder; it contains adapter_config.json and the adapter weights)
+(models/event_classifier_frozen.joblib and models/classes.json are already in the repository.)
+
+First run downloads (needs internet): Qwen3-1.7B (about 4 GB), Whisper small (about 0.5 GB) or large-v3-turbo (about 1.6 GB), and the YOLO26 pose weights. Without a GPU the Qwen model is slow, so the report falls back to template sentences.
+
 **TraceLens — Forensic Digital Crime Scene Analyzer** | DIP University Project
