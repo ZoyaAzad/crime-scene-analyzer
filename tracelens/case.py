@@ -13,9 +13,16 @@ def log(rec, step, **params):
     rec["log"].append({"time": now(), "step": step, "params": params})
 
 
-def new_case(examiner="Examiner", notes=""):
+CASE_FIELDS = {"case_number": "Case number", "location": "Scene location", "incident_date": "Incident date",
+               "victim_name": "Victim / subject", "suspect_name": "Suspect (if known)",
+               "scene_description": "Scene description"}
+
+
+def new_case(examiner="Examiner", notes="", info=None):
+    """info: optional case form fields (CASE_FIELDS), entered by the examiner and reported as entered."""
     case = {"case_id": datetime.now().strftime("TL-%Y%m%d-%H%M%S"), "examiner": examiner,
-            "created": now(), "notes": notes, "exhibits": [], "log": []}
+            "created": now(), "notes": notes, "info": {k: v for k, v in (info or {}).items() if v},
+            "exhibits": [], "log": []}
     log(case, "case opened", examiner=examiner)
     return case
 

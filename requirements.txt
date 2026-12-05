@@ -4,6 +4,7 @@ numpy
 pillow
 reportlab
 faster-whisper
+av<19             # faster-whisper 1.2.1 passes an option PyAV 19 removed (metadata_errors)
 rapidfuzz
 ultralytics
 transformers
@@ -11,3 +12,6 @@ peft
 accelerate
 torch
 huggingface_hub
+timm
+joblib
+scikit-learn==1.6.1  # same version that saved models/event_classifier_frozen.joblib

@@ -33,3 +33,4 @@ models/**/checkpoints/
 # my module outputs and downloaded weights
 *.pt
 *.safetensors
+*.gguf
