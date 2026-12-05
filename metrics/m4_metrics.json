@@ -13,7 +13,7 @@
   "image_score": "mean probability of the top 0.5% most suspicious pixels",
   "results": {
     "seg_raw": {
-      "threshold": 0.0,
+      "threshold": 1.863916681031697e-05,
       "casia_test_all": {
         "accuracy": 0.7691,
         "f1": 0.4495,
@@ -34,7 +34,7 @@
       }
     },
     "seg_q90": {
-      "threshold": 0.0,
+      "threshold": 9.371996839036011e-06,
       "casia_test_all": {
         "accuracy": 0.7659,
         "f1": 0.457,
@@ -56,7 +56,7 @@
     }
   },
   "baseline_ela": {
-    "threshold": 0.4753,
+    "threshold": 0.4752835911052291,
     "casia_test_all": {
       "accuracy": 0.8877,
       "f1": 0.7716,
@@ -99,5 +99,19 @@
     "CASIA v2 forged JPEGs share one quantization table (average 10.1) while most authentic JPEGs use another (18.4), so classifiers trained on CASIA labels learn compression, not tampering.",
     "v3 uses identical processing for authentic and forged training images to remove that shortcut.",
     "Columbia has 363 images, so AUC differences of about 0.03 to 0.05 are within noise."
-  ]
+  ],
+  "val_score_quantiles_raw": {
+    "note": "image scores of the model on the 500-image CASIA validation sample (raw images); 10th, 50th and 90th percentile",
+    "authentic": [
+      3.28040448e-07,
+      1.60540696e-06,
+      2.55076688e-05
+    ],
+    "forged": [
+      7.7434496e-07,
+      8.58768908e-06,
+      0.993757427
+    ]
+  },
+  "threshold_note": "Thresholds are chosen for best accuracy on the validation sample. Scores are very small for most images, so the thresholds are stored at full precision (an earlier version rounded them to 0.0). Evaluation re-run with the same weights (md5 eb75eeaa078ae72bd924e5f2e294e1c0); all results matched."
 }
