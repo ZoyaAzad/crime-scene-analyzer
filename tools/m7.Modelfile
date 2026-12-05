@@ -1,0 +1,11 @@
+# M7 report model for Ollama: Qwen3-1.7B with our WebNLG LoRA merged in, 8-bit GGUF.
+# Register once (from the project root):  ollama create tracelens-m7 -f tools/m7.Modelfile
+# The prompt is sent raw (no chat template), exactly as in notebooks/M7_nlp_report.ipynb.
+FROM ../models/m7_qwen3_1.7b_lora_q8_0.gguf
+TEMPLATE "{{ .Prompt }}"
+PARAMETER temperature 0
+PARAMETER top_k 1
+PARAMETER repeat_penalty 1
+PARAMETER num_ctx 512
+PARAMETER num_predict 64
+PARAMETER stop "\n"
