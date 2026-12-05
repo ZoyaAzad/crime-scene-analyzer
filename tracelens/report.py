@@ -17,6 +17,7 @@ METHODS = {
         ("M3", "m3_metrics.json"),
         ("M4", "m4_metrics.json"),
         ("M5", "m5_metrics.json"),
+        ("M6", "m6_metrics.json"),
         ("M7", "m7_metrics.json"),
         ("M8", "m8_metrics.json"),
     )
@@ -86,6 +87,17 @@ def _method_rows():
     dataset = f"{m5['data']}; {m5['images_scored']} images scored"
     rows.append(["M5", m5["model"], dataset, f"posture accuracy: {m5['keypoint_accuracy']}"])
     rows.append(["M5", "old face-position rule (baseline)", dataset, f"posture accuracy: {m5['old_rule_accuracy']}"])
+
+    m6 = METHODS["M6"]   # face detectors at the app's thresholds (tools/m6_benchmark.py)
+    dataset = f"{m6['data']}; IoU >= {m6['iou_threshold']}"
+    for model, r in m6["results"].items():
+        s20 = r["min_size_20px"]
+        rows.append(["M6", model + (" (as in the app)" if model == "YuNet" else " (baseline)"), dataset,
+                     f"faces >= 20 px: precision {s20['precision']}, recall {s20['recall']}, F1 {s20['f1']}; "
+                     f"recall all sizes {r['min_size_0px']['recall']}, >= 50 px {r['min_size_50px']['recall']}; "
+                     f"recall by occlusion (none/partial/heavy): "
+                     + "/".join(str(v) for v in r["recall_by_occlusion"].values())
+                     + f"; {r['ms_per_image_cpu']} ms/image (CPU)"])
 
     m7 = METHODS["M7"]
     for model, metrics in m7["results"].items():

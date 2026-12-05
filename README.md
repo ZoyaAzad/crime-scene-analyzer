@@ -21,6 +21,7 @@ the detection, and the old methods remain as clearly labelled baselines.
 | **M3** | Scene category | DINOv3 ViT-S/16 (frozen) + linear head | 61% video accuracy, 5-fold CV (most frequent class: 43%) |
 | **M4** | Tampering detection + heatmap | ConvNeXt-T + FPN decoder | AUC 0.74 on Columbia (unseen); decision threshold chosen on validation |
 | **M5** | Persons and posture | YOLO26m-pose (pretrained) + keypoint rules | 75% posture accuracy (old face-position rule: 48%) |
+| **M6** | Face detection benchmark | YuNet (pretrained, as in the app) vs OpenCV DNN and Haar | Finds 86.5% of WIDER FACE faces ≥ 20 px (OpenCV DNN: 24.7%, Haar: 35.1%); 74% of its boxes are correct |
 | **M7** | Narrative report sentences | Qwen3-1.7B + LoRA, run as 8-bit GGUF in Ollama | ROUGE-L 0.74, BLEU 61 (template: 0.48, 23.6) |
 | **M8** | Voice commands and dictated notes | Whisper small + fuzzy command matching | 3.3% word error rate (clean); 85–100% command accuracy on our recordings |
 
@@ -156,7 +157,7 @@ tracelens/
 modules/                image-processing functions and the M5 / M8 model code
 notebooks/              training and evaluation notebooks (Google Colab), one or more per module
 metrics/                measured results used by the report; test_set_review.md reviews 19 staged photos
-tools/                  M5 evaluation, M7 GGUF evaluation, Ollama Modelfile
+tools/                  M5 evaluation, M6 face benchmark, M7 GGUF evaluation, Ollama Modelfile
 models/                 weights (see Setup, step 3)
 assets/                 face-detector files
 run_case.py             command-line version
@@ -183,6 +184,9 @@ run_case.py             command-line version
   checked on a small set of staged photos (`metrics/test_set_review.md`).
 - M3 was trained on surveillance video of events in progress, so on still scene photos its category is a weak
   indication only.
+- M6 measures face detection on WIDER FACE (crowds and events), not on crime scenes. YuNet misses about half of
+  heavily occluded faces, and at the app's threshold about a quarter of its boxes match no annotated face, which is
+  why faces are cross-checked against M5 head keypoints.
 - M4 is confident on only a minority of edited images. Above or below its threshold is indicative, never proof.
 - The weapon-proximity and stain-location outputs are old fixed rules with no trained model and no evaluation, and
   are reported as experimental.
@@ -191,6 +195,7 @@ run_case.py             command-line version
 
 - WebNLG (M7 training data) is CC BY-NC 4.0: academic, non-commercial use only.
 - Ultralytics YOLO is AGPL-3.0.
+- WIDER FACE (M6 benchmark data, downloaded by `python -m tools.m6_download`) is for non-commercial research use.
 - Each dataset's licence is recorded in its `metrics/*.json` file.
 
 ---

@@ -1,13 +1,26 @@
 """Analyze page: upload, edit, detect, report. The detection switches run the trained models on the original image;
 the HSV colour method runs on the edited copy as a comparison. The work itself is in tracelens/workbench.py."""
-import html, io, time, zipfile
+import html, io, json, time, zipfile
 from datetime import datetime
+from pathlib import Path
 
 import cv2
 import streamlit as st
 
 HR = "<hr style='border:1px solid #1a1a1a;margin:16px 0;'>"
 NOTE = "<p style='font-family:\"Courier New\",monospace;font-size:11px;color:#888;margin:2px 0 10px;'>{}</p>"
+
+
+@st.cache_data
+def _m6_note():
+    """Measured YuNet result from the M6 benchmark (tools/m6_benchmark.py); empty if the file is missing."""
+    try:
+        m6 = json.loads((Path(__file__).resolve().parent.parent / "metrics" / "m6_metrics.json").read_text(encoding="utf-8"))
+        r = m6["results"]["YuNet"]["min_size_20px"]
+    except (OSError, KeyError, ValueError):
+        return ""
+    return (f". M6: YuNet finds {100 * r['recall']:.1f}% of faces of 20 px or more on WIDER FACE "
+            f"(crowd and event photos, not crime scenes)")
 LABEL = ("<p style='font-family:\"Courier New\",monospace;font-size:9px;letter-spacing:4px;color:#CC0000;"
          "text-transform:uppercase;margin:24px 0 8px;'>▌ {}</p>")
 HSV_KEYS = ["h_min", "h_max", "s_min", "s_max", "v_min", "v_max"]
@@ -601,7 +614,7 @@ def render():
         st.markdown(HR + "\n\n#### 👤 FACE DETECTION", unsafe_allow_html=True)
         st.checkbox("Detect Faces / Persons + Posture", key="an_faces")
         st.markdown(NOTE.format("YuNet faces, checked against the pose model's head keypoints (M5); every person "
-                                "found from the body by M5, with a posture each"), unsafe_allow_html=True)
+                                "found from the body by M5, with a posture each" + _m6_note()), unsafe_allow_html=True)
 
         # ── AI ANALYSIS ───────────────────────────────────────────────────────
         st.markdown(HR + "\n\n#### 🧠 AI ANALYSIS", unsafe_allow_html=True)
