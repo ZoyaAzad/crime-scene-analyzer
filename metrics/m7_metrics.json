@@ -19,8 +19,15 @@
       "rouge1": 0.7023,
       "rouge2": 0.4898,
       "rougeL": 0.5876,
-      "bleu": 34.15,
+      "bleu": 38.64,
       "faithful_rate_rule_based": 0.84
+    },
+    "one-shot Qwen3": {
+      "rouge1": 0.7271,
+      "rouge2": 0.512,
+      "rougeL": 0.6081,
+      "bleu": 41.34,
+      "faithful_rate_rule_based": 0.8533
     },
     "fine-tuned Qwen3": {
       "rouge1": 0.8424,
@@ -34,6 +41,7 @@
     "WebNLG text comes from DBpedia topics, not forensics.",
     "ROUGE and BLEU measure similarity to WebNLG references, not forensic quality.",
     "The rule-based faithfulness check is strict; the manual check on real detections is reported separately.",
-    "WebNLG license is CC BY-NC 4.0: academic, non-commercial use only."
+    "WebNLG license is CC BY-NC 4.0: academic, non-commercial use only.",
+    "Zero-shot and one-shot outputs are cleaned of bullet markers before scoring."
   ]
 }
