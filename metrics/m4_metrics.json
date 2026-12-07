@@ -1,0 +1,117 @@
+{
+  "module": "M4",
+  "version": "v3",
+  "task": "image tampering detection and localization (heatmap)",
+  "model": "convnext_tiny encoder + FPN-style decoder (timm, ImageNet pretrained)",
+  "train_data": "synthetic splicing and copy-move forgeries made from CASIA v2 authentic train images only; no real forgeries used for training",
+  "test_data": "real forgeries: CASIA v2 test split (grouped by source image) and Columbia uncompressed splicing",
+  "seed": 42,
+  "epochs": 12,
+  "iters_per_epoch": 400,
+  "batch_size": 16,
+  "train_crop": 320,
+  "image_score": "mean probability of the top 0.5% most suspicious pixels",
+  "results": {
+    "seg_raw": {
+      "threshold": 1.863916681031697e-05,
+      "casia_test_all": {
+        "accuracy": 0.7691,
+        "f1": 0.4495,
+        "auc": 0.7274,
+        "n": 944
+      },
+      "casia_test_jpeg_only": {
+        "accuracy": 0.8395,
+        "f1": 0.2588,
+        "auc": 0.7233,
+        "n": 785
+      },
+      "columbia": {
+        "accuracy": 0.6364,
+        "f1": 0.6633,
+        "auc": 0.74,
+        "n": 363
+      }
+    },
+    "seg_q90": {
+      "threshold": 9.371996839036011e-06,
+      "casia_test_all": {
+        "accuracy": 0.7659,
+        "f1": 0.457,
+        "auc": 0.7276,
+        "n": 944
+      },
+      "casia_test_jpeg_only": {
+        "accuracy": 0.8357,
+        "f1": 0.2873,
+        "auc": 0.7201,
+        "n": 785
+      },
+      "columbia": {
+        "accuracy": 0.6804,
+        "f1": 0.6963,
+        "auc": 0.7628,
+        "n": 363
+      }
+    }
+  },
+  "baseline_ela": {
+    "threshold": 0.4752835911052291,
+    "casia_test_all": {
+      "accuracy": 0.8877,
+      "f1": 0.7716,
+      "auc": 0.9274,
+      "n": 944
+    },
+    "casia_test_jpeg_only": {
+      "accuracy": 0.8968,
+      "f1": 0.5263,
+      "auc": 0.9197,
+      "n": 785
+    },
+    "columbia": {
+      "accuracy": 0.6529,
+      "f1": 0.7397,
+      "auc": 0.7223,
+      "n": 363
+    }
+  },
+  "history": {
+    "v1_cnn_classifier_all_casia": {
+      "casia_test_auc": 0.9968,
+      "columbia_auc": 0.6251
+    },
+    "v2_cnn_classifier_jpeg_only_recompress": {
+      "casia_test_auc_raw": 0.96,
+      "columbia_auc_raw": 0.6844,
+      "columbia_auc_q90": 0.7263
+    },
+    "v1_ela": {
+      "casia_test_auc": 0.9274,
+      "columbia_auc": 0.7223
+    },
+    "v2_ela": {
+      "casia_test_auc": 0.8983,
+      "columbia_auc": 0.7192
+    }
+  },
+  "notes": [
+    "CASIA v2 forged JPEGs share one quantization table (average 10.1) while most authentic JPEGs use another (18.4), so classifiers trained on CASIA labels learn compression, not tampering.",
+    "v3 uses identical processing for authentic and forged training images to remove that shortcut.",
+    "Columbia has 363 images, so AUC differences of about 0.03 to 0.05 are within noise."
+  ],
+  "val_score_quantiles_raw": {
+    "note": "image scores of the model on the 500-image CASIA validation sample (raw images); 10th, 50th and 90th percentile",
+    "authentic": [
+      3.28040448e-07,
+      1.60540696e-06,
+      2.55076688e-05
+    ],
+    "forged": [
+      7.7434496e-07,
+      8.58768908e-06,
+      0.993757427
+    ]
+  },
+  "threshold_note": "Thresholds are chosen for best accuracy on the validation sample. Scores are very small for most images, so the thresholds are stored at full precision (an earlier version rounded them to 0.0). Evaluation re-run with the same weights (md5 eb75eeaa078ae72bd924e5f2e294e1c0); all results matched."
+}

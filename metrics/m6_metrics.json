@@ -1,0 +1,122 @@
+{
+  "module": "M6",
+  "data": "WIDER FACE validation, 3226 images",
+  "iou_threshold": 0.5,
+  "results": {
+    "Haar": {
+      "min_size_0px": {
+        "tp": 5830,
+        "fp": 3331,
+        "faces": 39123,
+        "precision": 0.6364,
+        "recall": 0.149,
+        "f1": 0.2415
+      },
+      "min_size_20px": {
+        "tp": 5638,
+        "fp": 3331,
+        "faces": 16072,
+        "precision": 0.6286,
+        "recall": 0.3508,
+        "f1": 0.4503
+      },
+      "min_size_50px": {
+        "tp": 2514,
+        "fp": 3331,
+        "faces": 5169,
+        "precision": 0.4301,
+        "recall": 0.4864,
+        "f1": 0.4565
+      },
+      "ms_per_image_cpu": 275.0,
+      "recall_by_occlusion": {
+        "none": 0.4409,
+        "partial": 0.1112,
+        "heavy": 0.0318
+      },
+      "recall_by_pose": {
+        "typical": 0.3731,
+        "atypical": 0.014
+      }
+    },
+    "OpenCV DNN": {
+      "min_size_0px": {
+        "tp": 3966,
+        "fp": 375,
+        "faces": 39123,
+        "precision": 0.9136,
+        "recall": 0.1014,
+        "f1": 0.1825
+      },
+      "min_size_20px": {
+        "tp": 3966,
+        "fp": 375,
+        "faces": 16072,
+        "precision": 0.9136,
+        "recall": 0.2468,
+        "f1": 0.3886
+      },
+      "min_size_50px": {
+        "tp": 3626,
+        "fp": 375,
+        "faces": 5169,
+        "precision": 0.9063,
+        "recall": 0.7015,
+        "f1": 0.7908
+      },
+      "ms_per_image_cpu": 53.6,
+      "recall_by_occlusion": {
+        "none": 0.3042,
+        "partial": 0.0973,
+        "heavy": 0.0411
+      },
+      "recall_by_pose": {
+        "typical": 0.2552,
+        "atypical": 0.1194
+      }
+    },
+    "YuNet": {
+      "min_size_0px": {
+        "tp": 24494,
+        "fp": 8614,
+        "faces": 39123,
+        "precision": 0.7398,
+        "recall": 0.6261,
+        "f1": 0.6782
+      },
+      "min_size_20px": {
+        "tp": 13903,
+        "fp": 8614,
+        "faces": 16072,
+        "precision": 0.6174,
+        "recall": 0.865,
+        "f1": 0.7206
+      },
+      "min_size_50px": {
+        "tp": 4719,
+        "fp": 8614,
+        "faces": 5169,
+        "precision": 0.3539,
+        "recall": 0.9129,
+        "f1": 0.5101
+      },
+      "ms_per_image_cpu": 151.9,
+      "recall_by_occlusion": {
+        "none": 0.9364,
+        "partial": 0.7865,
+        "heavy": 0.5347
+      },
+      "recall_by_pose": {
+        "typical": 0.8833,
+        "atypical": 0.5888
+      }
+    }
+  },
+  "detector_settings": "same thresholds as the app: YuNet 0.45/0.3, DNN 0.40 (300x300, no rotation), Haar frontal 1.1/5/min 20px",
+  "limitations": [
+    "Precision and recall at fixed thresholds, not AP curves; faces under the stated size are ignored in the scores.",
+    "WIDER FACE is mostly photos of crowds and events, not crime scenes; the staged scene photos in the plan were replaced by WIDER FACE occlusion and pose attributes.",
+    "DNN is run without the rotated pass the app uses; Haar is the frontal cascade only.",
+    "CPU timings depend on this machine."
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "module": "M5",
+  "model": "yolo26m-pose.pt (pretrained, no training)",
+  "data": "pat2echo posture dataset, static images (CC BY 4.0), one subject",
+  "images_scored": 85,
+  "images_not_scored": 28,
+  "old_rule_accuracy": 0.4824,
+  "keypoint_accuracy": 0.7529,
+  "agreement": 0.3176,
+  "old_no_face": 10,
+  "keypoints_undecided": 1,
+  "thresholds": {
+    "lying_deg": 60,
+    "sit_ratio": 0.5,
+    "conf_min": 0.3,
+    "note": "fixed before testing"
+  },
+  "exclusions": "bend, squat, climb, fall, getting-up and other non stand/sit/lie poses not scored; 7 transitional or mixed poses excluded by name before testing",
+  "limitations": [
+    "One subject in every image, so results are indicative only.",
+    "COCO keypoint models are trained mostly on upright people; lying poses are a known weakness.",
+    "Standing vs seated needs visible knees; the method says unknown otherwise."
+  ]
+}

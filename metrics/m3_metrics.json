@@ -1,0 +1,347 @@
+{
+  "module": "M3",
+  "task": "crime event classification from frames (scene consistent with ..., never a verdict)",
+  "classes": [
+    "Arson",
+    "Assault",
+    "Normal",
+    "Robbery",
+    "Shooting"
+  ],
+  "videos": 350,
+  "frames": 9906,
+  "evaluation": "5-fold cross-validation split by video, fixed settings",
+  "backbone": "vit_small_patch16_dinov3.lvd1689m",
+  "backbone_license": "DINOv3 License (Meta); acknowledge DINOv3 in publications",
+  "results": {
+    "Color-only baseline": {
+      "folds": {
+        "frame_acc": [
+          0.2391,
+          0.2966,
+          0.2475,
+          0.27,
+          0.3174
+        ],
+        "frame_f1": [
+          0.2195,
+          0.2736,
+          0.2154,
+          0.2431,
+          0.2763
+        ],
+        "video_acc": [
+          0.2571,
+          0.3143,
+          0.2571,
+          0.3,
+          0.3571
+        ],
+        "video_f1": [
+          0.2262,
+          0.2956,
+          0.2212,
+          0.2736,
+          0.3099
+        ]
+      },
+      "mean": {
+        "frame_acc": 0.2741,
+        "frame_f1": 0.2456,
+        "video_acc": 0.2971,
+        "video_f1": 0.2653
+      },
+      "std": {
+        "frame_acc": 0.0329,
+        "frame_f1": 0.0288,
+        "video_acc": 0.0421,
+        "video_f1": 0.0402
+      },
+      "video_confusion": [
+        [
+          22,
+          14,
+          5,
+          4,
+          5
+        ],
+        [
+          16,
+          8,
+          7,
+          11,
+          8
+        ],
+        [
+          3,
+          8,
+          21,
+          9,
+          9
+        ],
+        [
+          22,
+          24,
+          40,
+          45,
+          19
+        ],
+        [
+          14,
+          8,
+          12,
+          8,
+          8
+        ]
+      ]
+    },
+    "DINOv3 frozen + linear head": {
+      "folds": {
+        "frame_acc": [
+          0.4833,
+          0.5034,
+          0.6094,
+          0.5642,
+          0.6707
+        ],
+        "frame_f1": [
+          0.3838,
+          0.4231,
+          0.5618,
+          0.4971,
+          0.6195
+        ],
+        "video_acc": [
+          0.5143,
+          0.5286,
+          0.6857,
+          0.6286,
+          0.7143
+        ],
+        "video_f1": [
+          0.412,
+          0.4528,
+          0.6315,
+          0.578,
+          0.6722
+        ]
+      },
+      "mean": {
+        "frame_acc": 0.5662,
+        "frame_f1": 0.4971,
+        "video_acc": 0.6143,
+        "video_f1": 0.5493
+      },
+      "std": {
+        "frame_acc": 0.0768,
+        "frame_f1": 0.0968,
+        "video_acc": 0.0904,
+        "video_f1": 0.1128
+      },
+      "video_confusion": [
+        [
+          26,
+          6,
+          1,
+          9,
+          8
+        ],
+        [
+          3,
+          22,
+          6,
+          10,
+          9
+        ],
+        [
+          2,
+          2,
+          35,
+          10,
+          1
+        ],
+        [
+          3,
+          13,
+          7,
+          115,
+          12
+        ],
+        [
+          7,
+          5,
+          3,
+          18,
+          17
+        ]
+      ]
+    },
+    "DINOv3 partial fine-tune": {
+      "folds": {
+        "frame_acc": [
+          0.508,
+          0.4842,
+          0.5738,
+          0.5758,
+          0.6561
+        ],
+        "frame_f1": [
+          0.4255,
+          0.416,
+          0.5299,
+          0.539,
+          0.6253
+        ],
+        "video_acc": [
+          0.5429,
+          0.4857,
+          0.6286,
+          0.6,
+          0.6857
+        ],
+        "video_f1": [
+          0.477,
+          0.4077,
+          0.5691,
+          0.5718,
+          0.6501
+        ]
+      },
+      "mean": {
+        "frame_acc": 0.5596,
+        "frame_f1": 0.5071,
+        "video_acc": 0.5886,
+        "video_f1": 0.5351
+      },
+      "std": {
+        "frame_acc": 0.0673,
+        "frame_f1": 0.0873,
+        "video_acc": 0.0772,
+        "video_f1": 0.094
+      },
+      "video_confusion": [
+        [
+          33,
+          4,
+          0,
+          5,
+          8
+        ],
+        [
+          8,
+          16,
+          7,
+          9,
+          10
+        ],
+        [
+          1,
+          2,
+          41,
+          3,
+          3
+        ],
+        [
+          8,
+          11,
+          15,
+          100,
+          16
+        ],
+        [
+          8,
+          8,
+          4,
+          14,
+          16
+        ]
+      ]
+    },
+    "YOLO26n-cls": {
+      "folds": {
+        "frame_acc": [
+          0.53,
+          0.536,
+          0.6421,
+          0.5234,
+          0.6394
+        ],
+        "frame_f1": [
+          0.4397,
+          0.4531,
+          0.535,
+          0.3904,
+          0.5586
+        ],
+        "video_acc": [
+          0.5571,
+          0.5286,
+          0.6857,
+          0.5143,
+          0.6714
+        ],
+        "video_f1": [
+          0.4353,
+          0.441,
+          0.5797,
+          0.3798,
+          0.5859
+        ]
+      },
+      "mean": {
+        "frame_acc": 0.5742,
+        "frame_f1": 0.4754,
+        "video_acc": 0.5914,
+        "video_f1": 0.4843
+      },
+      "std": {
+        "frame_acc": 0.0609,
+        "frame_f1": 0.0698,
+        "video_acc": 0.0812,
+        "video_f1": 0.0931
+      },
+      "video_confusion": [
+        [
+          29,
+          4,
+          2,
+          12,
+          3
+        ],
+        [
+          9,
+          10,
+          2,
+          22,
+          7
+        ],
+        [
+          1,
+          0,
+          40,
+          9,
+          0
+        ],
+        [
+          4,
+          8,
+          11,
+          121,
+          6
+        ],
+        [
+          8,
+          6,
+          9,
+          20,
+          7
+        ]
+      ]
+    }
+  },
+  "limitations": [
+    "Labels apply to the whole video but the crime may appear in only part of it (frames taken from the middle of long videos).",
+    "Some classes have only 50 videos, so fold results vary a lot.",
+    "Source style (camera, watermark, color) differs between classes; the color-only baseline shows how much style alone explains."
+  ]
+}

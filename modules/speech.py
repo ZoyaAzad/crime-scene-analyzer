@@ -3,7 +3,7 @@ import re, time
 from datetime import datetime, timezone
 from rapidfuzz import fuzz, process
 
-MODEL_PRIMARY, MODEL_FALLBACK = 'large-v3-turbo', 'small'
+MODEL_PRIMARY, MODEL_FALLBACK = 'small', 'base'   # small is the model evaluated in M8; large-v3-turbo was not tested
 _models = {}
 
 def load_model(name=MODEL_PRIMARY):

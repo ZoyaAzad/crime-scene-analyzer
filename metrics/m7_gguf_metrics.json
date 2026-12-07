@@ -1,0 +1,76 @@
+{
+  "module": "M7",
+  "what": "fine-tuned model after merging the LoRA and converting to 8-bit GGUF (q8_0)",
+  "eval_data": "WebNLG dev (GEM/web_nlg en validation), random sample of 300 sets (seed 42), as in the notebook",
+  "sample_check": {
+    "template_here": {
+      "rouge1": 0.5693,
+      "rouge2": 0.2958,
+      "rougeL": 0.4794,
+      "bleu": 23.57
+    },
+    "template_notebook": {
+      "rouge1": 0.5692,
+      "rouge2": 0.2962,
+      "rougeL": 0.4798,
+      "bleu": 23.57
+    }
+  },
+  "results": {
+    "fine-tuned Qwen3, 8-bit GGUF (Ollama)": {
+      "rouge1": 0.8446,
+      "rouge2": 0.6594,
+      "rougeL": 0.7375,
+      "bleu": 60.98,
+      "faithful_rate_rule_based": 0.8133
+    },
+    "fine-tuned Qwen3 (notebook, PyTorch fp16 on T4)": {
+      "rouge1": 0.8424,
+      "rouge2": 0.6557,
+      "rougeL": 0.7343,
+      "bleu": 60.08,
+      "faithful_rate_rule_based": 0.8167
+    }
+  },
+  "laptop_seconds_per_set": 9.97,
+  "examples": [
+    {
+      "facts": [
+        "Abdul_Taib_Mahmud | successor | Adenan_Satem",
+        "Adenan_Satem | birthPlace | Japanese_occupation_of_British_Borneo",
+        "Abdul_Taib_Mahmud | residence | Sarawak",
+        "Abdul_Taib_Mahmud | party | \"Barisan Ra'ayat Jati Sarawak\""
+      ],
+      "generated": "Adenan Satem was born in Japanese occupied British Borneo and was the successor to Abdul Taib Mahmud. Abdul Taib Mahmud was a member of the Barisan Ra'ayat Jati Sarawak party and lived in Sarawak."
+    },
+    {
+      "facts": [
+        "Asam_pedas | country | Malaysia"
+      ],
+      "generated": "Asam pedas is a food found in Malaysia."
+    },
+    {
+      "facts": [
+        "Aleksandra_Kova\u010d | genre | Soul_music"
+      ],
+      "generated": "Aleksandra Kovac performs soul music."
+    },
+    {
+      "facts": [
+        "Chinabank | foundingDate | 1920-08-16",
+        "Chinabank | netIncome | 15100000000",
+        "Chinabank | numberOfLocations | 295",
+        "Chinabank | foundationPlace | Manila",
+        "Chinabank | type | Public_company"
+      ],
+      "generated": "Chinabank is a public company that was founded in Manila on 16 August 1920. It has 295 branches and a net income of 15,100,000,000."
+    },
+    {
+      "facts": [
+        "Hypermarcas | product | Drugs",
+        "Hypermarcas | location | S\u00e3o_Paulo"
+      ],
+      "generated": "Hypermarcas is located in Sao Paulo and makes drugs."
+    }
+  ]
+}

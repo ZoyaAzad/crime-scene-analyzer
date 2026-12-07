@@ -21,6 +21,8 @@ def detect_faces(image):
     face_details   = []
 
     yunet_ran = _run_yunet(image, orig_h, orig_w, detected_boxes, face_details)
+    if yunet_ran and not any((d["confidence"] or 0) >= 0.6 for d in face_details):
+        _run_yunet_turned(image, orig_h, orig_w, detected_boxes, face_details)
 
     if not yunet_ran:
         _run_dnn(image, orig_h, orig_w, detected_boxes, face_details)
@@ -70,6 +72,40 @@ def _run_yunet(image, orig_h, orig_w, detected_boxes, face_details):
     except Exception as e:
         print(f"[YuNet] {e}")
         return False
+
+
+def _run_yunet_turned(image, orig_h, orig_w, detected_boxes, face_details, min_conf=0.8):
+    """Fallback when no clear upright face is found: faces tilted by a person lying at an angle.
+    The image is padded (a face cut by the frame edge is found more easily), turned in 30-degree steps and searched at
+    two scales. Only the single best match is kept, and only at 0.8 or more, because turned searches find more false faces."""
+    k = min(1.0, 1000 / max(orig_h, orig_w))   # work on a copy of at most 1000 px
+    small = cv2.resize(image, None, fx=k, fy=k, interpolation=cv2.INTER_AREA) if k < 1 else image
+    pad = int(0.15 * max(small.shape[:2]))
+    padded = cv2.copyMakeBorder(small, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=(0, 0, 0))
+    h, w = padded.shape[:2]
+    det = cv2.FaceDetectorYN.create("assets/face_detection_yunet_2023mar.onnx", "", (w, h),
+                                    score_threshold=min_conf, nms_threshold=0.3, top_k=20)
+    best = None
+    for angle in range(30, 360, 30):
+        M = cv2.getRotationMatrix2D((w / 2, h / 2), angle, 1.0)
+        turned = cv2.warpAffine(padded, M, (w, h))
+        inv = cv2.invertAffineTransform(M)
+        for sc in (1.0, 0.5):
+            img = cv2.resize(turned, None, fx=sc, fy=sc, interpolation=cv2.INTER_AREA) if sc < 1 else turned
+            det.setInputSize((img.shape[1], img.shape[0]))
+            _, faces = det.detect(img)
+            for f in (faces if faces is not None else []):
+                if best is None or f[14] > best[0]:
+                    x, y, bw, bh = f[:4] / sc
+                    corners = np.array([[x, y], [x + bw, y], [x, y + bh], [x + bw, y + bh]])
+                    back = (corners @ inv[:, :2].T + inv[:, 2] - pad) / k   # into original image pixels
+                    best = (float(f[14]), angle, back.min(0), back.max(0))
+    if best is None:
+        return
+    conf, angle, (x1, y1), (x2, y2) = best
+    x1, y1, x2, y2 = max(0, int(x1)), max(0, int(y1)), min(orig_w, int(x2)), min(orig_h, int(y2))
+    if x2 > x1 and y2 > y1 and not _overlaps(detected_boxes, x1, y1, x2, y2):
+        _add(detected_boxes, face_details, x1, y1, x2, y2, "FACE", f"YuNet, turned {angle} deg", conf, orig_w, orig_h)
 
 
 # ── Layer 2: DNN SSD ──────────────────────────────────────────────────────────

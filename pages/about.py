@@ -1,6 +1,55 @@
 import streamlit as st
 from theme import inject_theme, tape_divider, section_header
 
+# (avatar, name, role, deep learning version, original classical version)
+MEMBERS = [
+    ("🔍", "Zoya Azad", "Lead Developer & Integration",
+     "Trained the blood-stain segmentation (M2), scene category (M3) and tampering detection (M4) models. Integrated "
+     "every module into the app, wrote the cross-checks between modules and the 15-section forensic report.",
+     "Built the core analysis pipeline and the multi-method face detection and blood stain segmentation."),
+    ("🧬", "Hafsa Choudary", "Persons, Posture & Face Detection",
+     "Built posture reading for every person from body keypoints (M5), which also confirms the face boxes, and "
+     "benchmarked the face detectors on WIDER FACE to choose and measure the one the app uses (M6).",
+     "Implemented the enhancement, noise reduction and edge detection modules and researched HSV colour ranges "
+     "for stain classification."),
+    ("⚙", "Aly Ansar", "Language & Speech Models",
+     "Fine-tuned Qwen3-1.7B with LoRA to write the report's narrative findings, with a faithfulness check (M7), and "
+     "built voice commands and dictated notes with Whisper, evaluated on our own recordings (M8).",
+     "Developed the YuNet face detection integration, the first PDF report generator and the multi-range blood "
+     "detection refinements."),
+]
+
+# (module, task, model, measured result, owner)
+MODULES = [
+    ("M2", "Blood / stain segmentation", "YOLO26s-seg, fine-tuned", "Dice 0.76 on 354 test images (old HSV method: 0.13)", "Zoya"),
+    ("M3", "Scene category", "DINOv3 ViT-S/16 (frozen) + linear head", "61% video accuracy, 5-fold CV (most frequent class: 43%)", "Zoya"),
+    ("M4", "Tampering detection + heatmap", "ConvNeXt-T + FPN decoder", "AUC 0.74 on Columbia (unseen data)", "Zoya"),
+    ("M5", "Persons and posture", "YOLO26m-pose + keypoint rules", "75% posture accuracy (old face-position rule: 48%)", "Hafsa"),
+    ("M6", "Face detection benchmark", "YuNet vs OpenCV DNN and Haar", "86.5% of WIDER FACE faces of 20 px or more found", "Hafsa"),
+    ("M7", "Narrative report sentences", "Qwen3-1.7B + LoRA, 8-bit GGUF in Ollama", "ROUGE-L 0.74, BLEU 61 (template: 0.48, 23.6)", "Aly"),
+    ("M8", "Voice commands and notes", "Whisper small + fuzzy command matching", "3.3% word error rate; 85–100% command accuracy", "Aly"),
+    ("—", "App, cross-checks, report", "Streamlit, ReportLab", "15-section PDF with every model's measured error rates", "Zoya"),
+]
+
+TECH = ["Python 3.12", "PyTorch", "Ultralytics YOLO26", "timm", "DINOv3", "ConvNeXt-T", "scikit-learn",
+        "Hugging Face Transformers", "PEFT / LoRA", "Qwen3-1.7B", "Ollama (GGUF)", "faster-whisper", "RapidFuzz",
+        "OpenCV 4.x", "YuNet", "Streamlit", "ReportLab", "NumPy", "Pillow", "Google Colab",
+        "Haar Cascades", "HSV Colour Space", "Canny / Sobel"]
+
+
+def _member_card(m, i):
+    avatar, name, role, now, before = m
+    now_html = (f"<p style='margin-bottom:12px;'>{now}</p>" if now else "")
+    return f"""
+        <div class="member-card">
+            <div class="member-avatar">{avatar}</div>
+            <div class="member-id">AGENT // {i:03d}</div>
+            <div class="member-name">{name}</div>
+            <div class="member-role">{role}</div>
+            <div class="member-desc">{now_html}<p style="color:var(--text-dim);font-size:11px;">
+                <span style="color:var(--blood-bright);">Original version:</span> {before}</p></div>
+        </div>"""
+
 
 def render():
     inject_theme("About")
@@ -102,6 +151,33 @@ def render():
         color: var(--blood-bright);
         letter-spacing: 2px;
     }
+    .module-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 24px 0 40px;
+        background: var(--bg2);
+        border: 1px solid #1a1a1a;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--text);
+    }
+    .module-table th {
+        text-align: left;
+        font-size: 10px;
+        letter-spacing: 2px;
+        color: var(--blood-bright);
+        text-transform: uppercase;
+        border-bottom: 1px solid var(--blood);
+        padding: 10px 12px;
+    }
+    .module-table td {
+        border-bottom: 1px solid #1a1a1a;
+        padding: 10px 12px;
+        vertical-align: top;
+        line-height: 1.6;
+    }
+    .module-table td:first-child { color: var(--gold); font-weight: bold; }
+    .module-table tr:hover td { background: rgba(139,0,0,0.05); }
     .tech-tag {
         display: inline-block;
         border: 1px solid #333;
@@ -124,8 +200,9 @@ def render():
         <h1 style="font-family:var(--font-horror);font-size:56px;color:#fff;margin-bottom:12px;text-shadow:0 0 30px rgba(204,0,0,0.4);">
             The Investigators
         </h1>
-        <p style="font-family:var(--font-type);font-size:15px;color:#c8c8c8;letter-spacing:2px;max-width:600px;margin:0 auto;">
-            A team of three forensic imaging specialists dedicated to building tools that help uncover the truth hidden in digital evidence.
+        <p style="font-family:var(--font-type);font-size:15px;color:#c8c8c8;letter-spacing:2px;max-width:640px;margin:0 auto;">
+            A team of three students who built TraceLens twice: first with classical image processing,
+            then with trained deep learning models for vision, language and speech.
         </p>
     </div>
 
@@ -134,78 +211,53 @@ def render():
 
     tape_divider()
 
-    st.markdown("""
+    st.markdown(f"""
         <!-- Team -->
-        <div class="member-grid">
-            <div class="member-card">
-                <div class="member-avatar">🔍</div>
-                <div class="member-id">AGENT // 001</div>
-                <div class="member-name">Zoya Azad</div>
-                <div class="member-role">Lead Developer & Systems Architect</div>
-                <div class="member-desc">
-                    Spearheaded the TraceLens architecture, built the core analysis pipeline, and integrated multi-method face detection and blood stain segmentation modules.
-                </div>
-            </div>
-            <div class="member-card">
-                <div class="member-avatar">🧬</div>
-                <div class="member-id">AGENT // 002</div>
-                <div class="member-name">Hafsa Choudary</div>
-                <div class="member-role">Image Processing Specialist</div>
-                <div class="member-desc">
-                    Led the implementation of enhancement, noise reduction, and edge detection modules. Researched forensic HSV colour spaces for accurate stain classification.
-                </div>
-            </div>
-            <div class="member-card">
-                <div class="member-avatar">⚙</div>
-                <div class="member-id">AGENT // 003</div>
-                <div class="member-name">Aly Ansar</div>
-                <div class="member-role">Detection Systems & Reporting</div>
-                <div class="member-desc">
-                    Developed the YuNet face detection integration, PDF report generation engine, and the multi-range blood detection algorithm refinements.
-                </div>
-            </div>
-        </div>
+        <div class="member-grid">{"".join(_member_card(m, i) for i, m in enumerate(MEMBERS, 1))}</div>
 
         <!-- Mission -->
         <div class="mission-block">
             <p style="font-family:var(--font-type);font-size:16px;color:var(--text);line-height:1.9;">
-                TraceLens was built at the intersection of <span style="color:var(--gold)">Digital Image Processing</span>
-                and forensic science. Crime scene photography contains information invisible to the naked eye
-                blood patterns obscured by darkness, faces hidden in low-resolution footage, impact points lost
-                in image compression. Our goal was to build a system that applies classical DIP algorithms
-                histogram equalisation, HSV segmentation, Canny and Sobel edge detection, morphological
-                processing in a way that mimics the pipeline a real forensic imaging analyst would use,
-                making evidence analysis accessible, reproducible, and documented.
+                TraceLens began as a <span style="color:var(--gold)">Digital Image Processing</span> project: HSV colour
+                rules for blood, Haar cascades for faces, Canny and Sobel for edges. It now uses
+                <span style="color:var(--gold)">trained deep learning models</span> for blood stains, persons and
+                posture, scene category and image tampering, a fine-tuned language model that writes the report's
+                findings, and speech recognition for voice commands and dictated notes. The classical methods remain
+                as clearly labelled baselines and as tools for viewing images.
             </p>
             <p style="font-family:var(--font-type);font-size:16px;color:var(--text);line-height:1.9;margin-top:20px;">
-                Every analysis generates a <span style="color:var(--gold)">classified forensic PDF report</span>
-                with chain-of-custody tracking, case metadata, and quantified findings not just processed images,
-                but actionable investigative intelligence.
+                Every analysis produces a <span style="color:var(--gold)">15-section forensic PDF report</span> that
+                keeps observation separate from interpretation, records the original image's hash and every edit,
+                and states each model's measured error rates. TraceLens is an academic prototype: its output is not
+                evidence, and every finding needs review by a qualified examiner.
             </p>
         </div>
     """, unsafe_allow_html=True)
 
     tape_divider()
 
-    st.markdown("""
+    rows = "".join(f"<tr><td>{m}</td><td>{task}</td><td>{model}</td><td>{res}</td><td>{who}</td></tr>"
+                   for m, task, model, res, who in MODULES)
+    st.markdown(f"""
+        <div style="padding:40px 0 0;">
+            <p style="font-family:var(--font-mono);font-size:13px;letter-spacing:4px;color:white;text-align:center;">
+                [ MODULES AND WORK DIVISION ]
+            </p>
+            <table class="module-table">
+                <tr><th>Module</th><th>Task</th><th>Model</th><th>Measured result</th><th>Built by</th></tr>
+                {rows}
+            </table>
+        </div>
+    """, unsafe_allow_html=True)
+
+    tape_divider()
+
+    st.markdown(f"""
         <!-- Tech stack -->
         <div style="text-align:center;padding:40px 0;">
             <p style="font-family:var(--font-mono);font-size:13px;letter-spacing:4px;color:white;margin-bottom:20px;">
                 [ TECHNOLOGY STACK ]
             </p>
-            <div>
-                <span class="tech-tag">Python 3.11</span>
-                <span class="tech-tag">OpenCV 4.x</span>
-                <span class="tech-tag">Streamlit</span>
-                <span class="tech-tag">NumPy</span>
-                <span class="tech-tag">Pillow</span>
-                <span class="tech-tag">ReportLab</span>
-                <span class="tech-tag">YuNet DNN</span>
-                <span class="tech-tag">HOG Descriptor</span>
-                <span class="tech-tag">HSV Colour Space</span>
-                <span class="tech-tag">Haar Cascades</span>
-                <span class="tech-tag">Morphological Ops</span>
-                <span class="tech-tag">Canny / Sobel</span>
-            </div>
+            <div>{"".join(f'<span class="tech-tag">{t}</span>' for t in TECH)}</div>
         </div>
     """, unsafe_allow_html=True)

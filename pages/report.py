@@ -53,136 +53,90 @@ def render():
 
     tape_divider()
 
-    # Check if analysis has been run
-    if "last_findings" not in st.session_state:
-        st.markdown("""
-        <div style='text-align:center;padding:60px;'>
-            <p style='font-family:var(--font-head);font-size:14px;letter-spacing:4px;color:white;text-transform:uppercase;'>
-                No analysis data found
-            </p>
-            <p style='font-family:var(--font-mono);font-size:12px;color:white;margin-top:8px;'>
-                Run an analysis on the Analyze page first, then return here to generate the report.
-            </p>
-        </div>
-        """, unsafe_allow_html=True)
-        col1, col2, col3 = st.columns([1, 1, 1])
-        with col2:
-            if st.button("GO TO ANALYZE →", key="report_goto_analyze", use_container_width=True):
-                st.session_state.current_page = "Analyze"
-                st.session_state["sidebar_expanded"] = True
-                st.rerun()
+    if st.session_state.get("tl_case") is not None:
+        _render_case(st.session_state["tl_case"])
         return
 
-    case_info   = st.session_state.get("case_info", {})
-    findings    = st.session_state.get("last_findings", [])
-    techniques  = st.session_state.get("last_techniques", [])
-    coverage    = st.session_state.get("last_stain_coverage")
-    stain_count = st.session_state.get("last_stain_count")
-    face_details = st.session_state.get("last_face_details", [])
-
-    # Case metadata
-    section_header("🗂", "Case Metadata")
-    st.markdown(f"""
-    <div class="report-meta-grid">
-        <div class="meta-cell">
-            <div class="meta-label">Case Number</div>
-            <div class="meta-value">{case_info.get('case_number','—') or '—'}</div>
-        </div>
-        <div class="meta-cell">
-            <div class="meta-label">Evidence File</div>
-            <div class="meta-value">{case_info.get('filename','—')}</div>
-        </div>
-        <div class="meta-cell">
-            <div class="meta-label">Victim / Subject</div>
-            <div class="meta-value">{case_info.get('victim_name','—') or '—'}</div>
-        </div>
-        <div class="meta-cell">
-            <div class="meta-label">Suspect</div>
-            <div class="meta-value">{case_info.get('suspect_name','—') or '—'}</div>
-        </div>
-        <div class="meta-cell">
-            <div class="meta-label">Location</div>
-            <div class="meta-value">{case_info.get('location','—') or '—'}</div>
-        </div>
-        <div class="meta-cell">
-            <div class="meta-label">Investigating Officer</div>
-            <div class="meta-value">{case_info.get('investigator','—') or '—'}</div>
-        </div>
-        <div class="meta-cell">
-            <div class="meta-label">Incident Date</div>
-            <div class="meta-value">{case_info.get('incident_date','—') or '—'}</div>
-        </div>
-        <div class="meta-cell">
-            <div class="meta-label">Analysis Timestamp</div>
-            <div class="meta-value">{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}</div>
-        </div>
+    # No report yet
+    st.markdown("""
+    <div style='text-align:center;padding:60px;'>
+        <p style='font-family:var(--font-head);font-size:14px;letter-spacing:4px;color:white;text-transform:uppercase;'>
+            No analysis data found
+        </p>
+        <p style='font-family:var(--font-mono);font-size:12px;color:white;margin-top:8px;'>
+            Upload an image on the Analyze page and press GENERATE FORENSIC REPORT.
+        </p>
     </div>
     """, unsafe_allow_html=True)
+    col1, col2, col3 = st.columns([1, 1, 1])
+    with col2:
+        if st.button("GO TO ANALYZE →", key="report_goto_analyze", use_container_width=True):
+            st.session_state.current_page = "Analyze"
+            st.session_state["sidebar_expanded"] = True
+            st.rerun()
+    return
 
-    if case_info.get("scene_description"):
-        st.markdown(f"""
-        <div class="findings-summary">
-            <div style="font-family:var(--font-mono);font-size:9px;letter-spacing:3px;color:var(--gold);margin-bottom:10px;">SCENE DESCRIPTION</div>
-            <p style="font-family:var(--font-type);font-size:14px;color:var(--text);line-height:1.8;">{case_info['scene_description']}</p>
-        </div>
-        """, unsafe_allow_html=True)
 
+def _render_case(case):
+    """Summary of the last report generated on the Analyze page, and its 15-section PDF."""
+    import html
+    from collections import Counter
+    from tracelens.report import observations
+    esc = lambda v: html.escape(str(v))
+    steps = {l["step"]: l["params"] for l in case["log"]}
+    tp, nar = steps.get("throughput", {}), steps.get("narrative (M7)")
+    cells = [("Case ID", case["case_id"]), ("Examiner", case["examiner"]), ("Opened", case["created"]),
+             ("Exhibits", len(case["exhibits"])),
+             ("Model processing", f"{tp.get('seconds', '?')} s ({tp.get('seconds_per_image', '?')} s per image)"),
+             ("Narrative (M7)", f"{nar['engine']}, {nar['seconds']} s" if nar else "template sentences")]
+    from tracelens.case import CASE_FIELDS
+    cells += [(CASE_FIELDS[k], v) for k, v in case.get("info", {}).items() if k != "scene_description"]
+    section_header("🗂", "Case Metadata")
+    st.markdown("<div class='report-meta-grid'>" + "".join(
+        f"<div class='meta-cell'><div class='meta-label'>{esc(k)}</div><div class='meta-value'>{esc(v)}</div></div>"
+        for k, v in cells) + "</div>", unsafe_allow_html=True)
+    if case.get("info", {}).get("scene_description"):
+        st.markdown(f"<div class='findings-summary'><div style='font-family:var(--font-mono);font-size:9px;"
+                    f"letter-spacing:3px;color:var(--gold);margin-bottom:10px;'>SCENE DESCRIPTION</div>"
+                    f"<p style='font-family:var(--font-type);font-size:14px;line-height:1.8;'>"
+                    f"{esc(case['info']['scene_description'])}</p></div>", unsafe_allow_html=True)
+    if case.get("notes"):
+        st.markdown(f"<div class='findings-summary'><div style='font-family:var(--font-mono);font-size:9px;"
+                    f"letter-spacing:3px;color:var(--gold);margin-bottom:10px;'>EXAMINER NOTES</div>"
+                    f"<p style='font-family:var(--font-type);font-size:14px;line-height:1.8;'>{esc(case['notes'])}</p>"
+                    f"</div>", unsafe_allow_html=True)
+    if case.get("dictated_notes"):
+        items = "".join(f"<p style='font-family:var(--font-type);font-size:14px;line-height:1.8;margin:0 0 6px;'>"
+                        f"{esc(d['exhibit'] or 'Case')}: “{esc(d['text'])}”"
+                        f"{' <i>(corrected by examiner)</i>' if d.get('corrected') else ''}</p>"
+                        for d in case["dictated_notes"])
+        st.markdown(f"<div class='findings-summary'><div style='font-family:var(--font-mono);font-size:9px;"
+                    f"letter-spacing:3px;color:var(--gold);margin-bottom:10px;'>DICTATED NOTES (M8, WHISPER)</div>"
+                    f"{items}</div>", unsafe_allow_html=True)
     tape_divider()
 
-    # Findings summary
-    section_header("📋", "Analysis Findings")
-    if findings:
-        findings_html = ""
-        for f in findings:
-            cls = "sub" if f.startswith("  ") else "main"
-            prefix = "└─" if f.startswith("  ") else "▶"
-            color = "#00FF99" if cls == "main" else "#555"
-            padding = "0" if cls == "main" else "20px"
-            findings_html += f"<div style='font-family:var(--font-mono);font-size:12px;line-height:1.9;color:{color};padding-left:{padding};'>{prefix} {f.strip()}</div>"
-        st.markdown(f"<div class='findings-summary'>{findings_html}</div>", unsafe_allow_html=True)
+    section_header("📋", "Narrative Findings", "Generated from detections only · consistent-with wording · needs review")
+    lines = ""
+    for e in sorted(case["exhibits"], key=lambda e: -len(e["detections"])):
+        lines += (f"<div style='font-family:var(--font-mono);font-size:12px;line-height:1.9;color:#00FF99;'>"
+                  f"▶ {esc(e['id'])} · {esc(e['file'])}</div>")
+        for t in e.get("narrative") or observations(e):
+            lines += (f"<div style='font-family:var(--font-mono);font-size:12px;line-height:1.9;color:#aaa;"
+                      f"padding-left:20px;'>└─ {esc(t)}</div>")
+    kinds = Counter(d["type"] for e in case["exhibits"] for d in e["detections"])
+    lines += (f"<div style='font-family:var(--font-mono);font-size:12px;line-height:1.9;color:var(--gold);margin-top:8px;'>"
+              f"▶ Case totals: {esc(', '.join(f'{k}: {v}' for k, v in kinds.items()) or 'no detections')}</div>")
+    st.markdown(f"<div class='findings-summary'>{lines}</div>", unsafe_allow_html=True)
     tape_divider()
 
-    # Generate PDF
-    section_header("📄", "Download Report", "Full classified forensic PDF")
-
-    import base64, io as _io
-    import cv2
-    import numpy as np
-    from PIL import Image as PILImage
-    from modules.reports import generate_pdf_report
-
-    def _decode(b64str):
-        if not b64str: return None
-        data = base64.b64decode(b64str)
-        img  = PILImage.open(_io.BytesIO(data)).convert("RGB")
-        arr  = np.array(img)
-        return cv2.cvtColor(arr, cv2.COLOR_RGB2BGR)
-
-    orig_cv = _decode(st.session_state.get("last_original_b64"))
-    proc_cv = _decode(st.session_state.get("last_processed_b64"))
-    mask_cv_b64 = st.session_state.get("last_mask_b64")
-    mask_decoded = None
-    if mask_cv_b64:
-        data = base64.b64decode(mask_cv_b64)
-        mask_pil = PILImage.open(_io.BytesIO(data)).convert("L")
-        mask_decoded = np.array(mask_pil)
-
-    pdf_bytes = st.session_state.get("generated_pdf_bytes")
-    pdf_name  = st.session_state.get("generated_pdf_name", "TraceLens_Report.pdf")
-
-    if pdf_bytes:
-        st.download_button(
-            label     = "⬇ DOWNLOAD CLASSIFIED REPORT (PDF)",
-            data      = pdf_bytes,
-            file_name = pdf_name,
-            mime      = "application/pdf",
-        )
-        st.success("Report ready for download.")
-    else:
-        st.markdown("""
-        <div style='text-align:center;padding:40px;'>
-            <p style='font-family:var(--font-mono);font-size:12px;color:#555;'>
-                No report generated yet. Go to Analyze page and click Generate Report.
-            </p>
-        </div>
-        """, unsafe_allow_html=True)
+    section_header("📄", "Download Report", "15 sections: exhibit register, integrity, evidence log, methods and error rates, chain of custody")
+    c1, c2 = st.columns(2)
+    with c1:
+        st.download_button("⬇ DOWNLOAD FORENSIC REPORT (PDF)", st.session_state["tl_pdf"], f"{case['case_id']}.pdf",
+                           "application/pdf", width="stretch")
+    with c2:
+        st.download_button("⬇ DOWNLOAD RESULTS (JSON)", st.session_state["tl_json"], f"{case['case_id']}.json",
+                           "application/json", width="stretch")
+    st.markdown("<p style='font-family:var(--font-mono);font-size:11px;color:#888;margin-top:12px;'>"
+                "Academic prototype. The output is not forensic evidence and every finding needs human review.</p>",
+                unsafe_allow_html=True)
