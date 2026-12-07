@@ -53,12 +53,14 @@
   },
   "limitations": [
     "Synthetic command clips (one TTS voice) were harder for Whisper than our own voice (62% vs 100% clean), so they are a stress test, not the headline number.",
-    "Noise is synthetic white noise added to clean clips; real rooms differ.",
+    "WER and the synthetic-command test use added white noise; the command test v2 uses recorded classroom noise.",
     "LibriSpeech is read English by US speakers, so accents like ours are not tested.",
-    "Speed was not measured here: Colab GPU speed does not represent a laptop.",
-    "Clips were cut automatically; a few friend clips were cut into three equal parts and not all were checked by listening.",
-    "False triggers with the command prompt on ordinary speech were not measured (0 of 30 without the prompt).",
-    "Only the small model was evaluated, on CPU; speed on a laptop was not measured."
+    "Command recordings are from a single speaker. A second speaker was recorded and evaluated earlier but is not part of the final test (see second_speaker_note).",
+    "you_quiet was used to design the phrase and prompt fixes; only you_noisy (27 clips) is an independent test, so each clip is worth 3.7 percentage points.",
+    "All 18 recordings split automatically into exactly three takes each; the cuts were not all checked by listening.",
+    "Accuracy was measured on a Colab CPU runtime (small, int8); large-v3-turbo was never evaluated.",
+    "Laptop speed was measured separately by a teammate: about 10.5 s per short command on an i5-4300U (small, int8, CPU), mostly a fixed cost because Whisper always processes a 30-second window.",
+    "False triggers with the command prompt: 0 of 30 LibriSpeech utterances, 0 of 10 noise-only clips, 0 of 5 silence clips."
   ],
   "evaluated_model_note": "Only the small model was evaluated, on CPU (int8). large-v3-turbo was not run.",
   "own_voice": "9 commands x 3 takes, one speaker, phone recording converted to 16 kHz wav",
@@ -66,63 +68,84 @@
     "model": "small",
     "noise": "real recorded noise mixed at the stated SNRs",
     "sets": [
-      "friend_noisy",
-      "friend_quiet",
       "you_noisy",
       "you_quiet"
     ],
+    "headline_set": "you_noisy",
+    "headline_accuracy": {
+      "clean": 1.0,
+      "20dB": 1.0,
+      "10dB": 0.9259,
+      "5dB": 0.9259
+    },
     "plain": {
       "clean": {
-        "friend_noisy": 0.7778,
-        "friend_quiet": 0.9259,
         "you_noisy": 0.963,
         "you_quiet": 1.0
       },
       "20dB": {
-        "friend_noisy": 0.8148,
-        "friend_quiet": 0.9259,
-        "you_noisy": 0.963,
-        "you_quiet": 1.0
+        "you_noisy": 0.9259,
+        "you_quiet": 0.963
       },
       "10dB": {
-        "friend_noisy": 0.7407,
-        "friend_quiet": 0.8889,
-        "you_noisy": 0.7037,
-        "you_quiet": 0.9259
+        "you_noisy": 0.8519,
+        "you_quiet": 0.8519
       },
       "5dB": {
-        "friend_noisy": 0.7037,
-        "friend_quiet": 0.7778,
-        "you_noisy": 0.6667,
-        "you_quiet": 0.7778
+        "you_noisy": 0.7407,
+        "you_quiet": 0.7407
       }
     },
     "with_command_prompt": {
       "clean": {
-        "friend_noisy": 0.8519,
-        "friend_quiet": 1.0,
         "you_noisy": 1.0,
         "you_quiet": 1.0
       },
       "20dB": {
-        "friend_noisy": 0.8519,
-        "friend_quiet": 1.0,
         "you_noisy": 1.0,
         "you_quiet": 1.0
       },
       "10dB": {
-        "friend_noisy": 0.8148,
-        "friend_quiet": 1.0,
-        "you_noisy": 1.0,
+        "you_noisy": 0.9259,
         "you_quiet": 1.0
       },
       "5dB": {
-        "friend_noisy": 0.8148,
-        "friend_quiet": 0.963,
         "you_noisy": 0.9259,
-        "you_quiet": 1.0
+        "you_quiet": 0.9259
       }
     },
-    "note": "Phrases and the command prompt were changed after errors seen in the first test. you_quiet is the original recording set; you_noisy, friend_quiet and friend_noisy are new recordings."
+    "note": "Phrases and the command prompt were changed after errors in the first test. you_quiet was used to design the fix and is not independent; you_noisy contains new recordings and is the independent headline set.",
+    "independence_note": "Phrases and the command prompt were changed after errors seen on the original recordings (you_quiet), so you_quiet is not an independent test. The headline numbers use you_noisy only (single speaker, 27 clips).",
+    "second_speaker_note": "A second speaker was recorded and evaluated in an earlier run of the same test but is not part of the final test. Earlier accuracy with the command prompt (clean, 20 dB, 10 dB, 5 dB): second speaker quiet 1.00, 1.00, 1.00, 0.963; second speaker noisy 0.852, 0.852, 0.815, 0.815."
+  },
+  "false_trigger_with_prompt": {
+    "prompted": true,
+    "librispeech_utterances": 30,
+    "librispeech_false_triggers": 0,
+    "noise_only_clips": 10,
+    "noise_only_false_triggers": 0,
+    "silence_clips": 5,
+    "silence_false_triggers": 0,
+    "heard_examples": {
+      "noise_only": [
+        "",
+        "",
+        "Voice commands. Voice commands.",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "silence": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    }
   }
 }
