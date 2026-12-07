@@ -119,9 +119,17 @@ def _method_rows():
     if v2:   # the setting the app uses: Whisper biased toward the command words
         for noise in ("clean", "5dB"):
             accs = v2["with_command_prompt"][noise]
+            indep = [a for k, a in accs.items() if k != "you_quiet"]   # you_quiet was used to design the prompt
             rows.append(["M8", f"Whisper {v2['model']} + command prompt (as in the app), {noise}",
-                         "own recordings, 2 speakers, 4 sets x 27 clips; " + v2["noise"],
-                         "command accuracy: " + ", ".join(f"{k}: {a}" for k, a in accs.items())])
+                         "own recordings, 2 speakers, 4 sets x 27 clips; " + v2["noise"]
+                         + "; you_quiet was used to design the prompt, so it is not an independent test",
+                         "command accuracy: " + ", ".join(f"{k}: {a}" for k, a in accs.items())
+                         + (f"; independent sets: {min(indep)}-{max(indep)}" if indep else "")])
+    ft = m8.get("false_trigger_rate_with_prompt")
+    if ft is not None:   # ordinary speech run through the app's command path (transcribe_command + match_command)
+        rows.append(["M8", f"Whisper {m8['models'][0] if m8.get('models') else 'small'} + command prompt, false triggers",
+                     m8["data"]["wer"] + ", no commands spoken",
+                     f"false trigger rate: {ft}"])
     return rows
 
 

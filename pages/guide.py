@@ -1,6 +1,84 @@
 import streamlit as st
 from theme import inject_theme, tape_divider
 
+G = "<strong style='color:var(--gold)'>{}</strong>"
+
+
+def _card(n, tag, title, items):
+    lis = "".join(f"<li>{i}</li>" for i in items)
+    return (f"<div class='step-card'><div class='step-number'>{n:02d}</div><div class='step-tag'>{tag}</div>"
+            f"<div class='step-title'>{title}</div><div class='step-desc'><ul>{lis}</ul></div></div>")
+
+
+STEPS = [
+    ("Step One", "📁 Upload Evidence", [
+        f"Open {G.format('Analyze')} and use the upload area in the sidebar",
+        "Upload one image, several images, or a .zip of a case folder",
+        "JPG, PNG, WEBP, AVIF, BMP and TIFF; files are recognised by their content, not their extension",
+        "Each image becomes an exhibit (EX-001, EX-002 …) and its SHA-256 hash is recorded",
+    ]),
+    ("Step Two", "🖼 Pick an Exhibit", [
+        f"With several images, choose one under {G.format('Exhibit in View')} or click its thumbnail",
+        "Each image keeps its own edits",
+        "The findings panel lists what every switched-on module found for this image",
+        "Model results are cached, so moving a slider does not re-run the models",
+    ]),
+    ("Step Three", "⚙ Edit for Viewing", [
+        f"{G.format('Enhancement')}: contrast, brightness, histogram equalisation, sharpening",
+        f"{G.format('Noise Reduction')}: Gaussian blur or median filter (keep the kernel small)",
+        f"{G.format('Edge Detection')}: Canny, Sobel and contour views",
+        "Edits are for viewing only: the trained models always analyse the original, and every edit is logged",
+    ]),
+    ("Step Four", "🩸 Blood Stains (M2)", [
+        f"Tick {G.format('Detect Blood Stains')}: a fine-tuned YOLO26 segmentation model outlines stains",
+        "Regions with almost no colour (for example cracked glass) are rejected and shown as rejected",
+        f"{G.format('Compare: HSV Colour Method')} shows the old rule-based method on your edited image",
+        "FRESH / DRIED presets and the HSV sliders affect only that comparison",
+    ]),
+    ("Step Five", "👤 Faces, Persons and Posture (M5, M6)", [
+        f"Tick {G.format('Detect Faces / Persons + Posture')}",
+        "M5 finds every person from body keypoints and reads a posture for each: standing, seated or lying",
+        "YuNet face boxes are kept only if M5 places a head keypoint inside, or the detector is very confident",
+        "M6 measured YuNet against two other detectors on WIDER FACE; its result is shown under the switch",
+    ]),
+    ("Step Six", "🧠 Scene and Tampering (M3, M4)", [
+        f"{G.format('Scene Category (M3)')}: arson, assault, normal, robbery or shooting, with a confidence",
+        f"{G.format('Tampering Check (M4)')}: a score and a heatmap of regions that may be pasted or copied",
+        f"{G.format('Weapon Proximity')} is an old fixed rule with no trained model: experimental only",
+        "Images above 13 MP are not assessed by M4, and the report says so",
+    ]),
+    ("Step Seven", "🎙 Voice (M8)", [
+        f"Choose {G.format('Command')} or {G.format('Dictate note')}, then record or upload a clip",
+        "Commands: detect stains, detect faces, classify scene, check tampering, enhance image, generate report, add note",
+        f"You always see the transcript first; a command runs only when you press {G.format('RUN')}",
+        "A dictated note can be corrected before you add it; the report says whether it was corrected",
+    ]),
+    ("Step Eight", "📄 Generate the Report", [
+        "Fill in the case form (all fields optional) and any examiner notes",
+        f"{G.format('Write Report Narrative with M7')} adds sentences written by the fine-tuned language model",
+        f"Press {G.format('GENERATE FORENSIC REPORT')}; it covers every uploaded image with its own edits",
+        "Download the 15-section PDF and a JSON file of all results from the Report page",
+    ]),
+]
+
+TIPS = [
+    ("tip", "Edits never change the analysis:", "Every trained model reads the original upload. Use the edits to "
+     "see detail on dark or blurry images; they appear in the report's processing log, not in the findings."),
+    ("tip", "Rejected candidates are shown, never hidden:", "Face boxes without a head keypoint and colourless stain "
+     "regions are listed as rejected, so an examiner can overrule the cross-check."),
+    ("tip", "Narrative speed:", "With Ollama running, M7 takes about 20 s per image; without it, PyTorch takes about "
+     "1.5 min. If M7 is off or unavailable, the report uses template sentences. M7 sentences that add a word, "
+     "number or claim not in the detections are replaced by template sentences."),
+    ("tip", "Whole case folders without the UI:", "<span style='color:var(--gold);background:#0d0d0d;padding:2px 6px;border:1px solid #333;'>"
+     "python run_case.py &lt;image | folder | zip&gt; --examiner \"Name\" --out out [--nlp]</span> "
+     "writes the same PDF and JSON."),
+    ("warn", "Not evidence:", "TraceLens is an academic prototype. Wording such as 'consistent with' describes model "
+     "output only; every finding needs review by a qualified examiner."),
+    ("warn", "Limitations:", "No public dataset of real crime-scene photographs exists, so each model was trained on "
+     "public data for its own task. M3 learned from surveillance video and is a weak indication on still photos; "
+     "M4 is confident on only a minority of edited images. Measured error rates are in report sections 12 and 13."),
+]
+
 
 def render():
     inject_theme("Guide")
@@ -48,6 +126,7 @@ def render():
         color: var(--gold);
         text-transform: uppercase;
         margin-bottom: 12px;
+        padding-right: 70px;
     }
     .step-desc {
         font-family: var(--font-mono);
@@ -69,7 +148,7 @@ def render():
         margin: 12px 0;
         font-family: var(--font-mono);
         font-size: 12px;
-        color: color:#c8c8c8;
+        color: #c8c8c8;
         line-height: 1.7;
     }
     .tip-box strong { color: var(--gold); }
@@ -94,8 +173,9 @@ def render():
             How To Use TraceLens
         </h1>
         <p style="font-family:var(--font-type);font-size:15px;color:#c8c8c8;max-width:680px;line-height:1.8;letter-spacing:1px;">
-            Follow this operational guide to extract maximum intelligence from your crime scene evidence.
-            Each module builds on the previous — run them in order for best results.
+            Upload one image, several, or a zipped case folder. Edit images for viewing, switch on the trained models,
+            dictate notes by voice, and generate a 15-section PDF report. The models always read the original image,
+            so you can switch them on in any order.
         </p>
     </div>
 
@@ -103,102 +183,20 @@ def render():
 
     tape_divider()
 
-    st.markdown("<div style='padding:0 40px;'>", unsafe_allow_html=True)
-    st.markdown("<div class='step-grid'>", unsafe_allow_html=True)
-
-    st.markdown("""
-    <div class="step-card">
-        <div class="step-number">01</div>
-        <div class="step-tag">Step One</div>
-        <div class="step-title">📁 Upload Evidence</div>
-        <div class="step-desc"><ul>
-            <li>Navigate to <strong style="color:var(--gold)">Analyze</strong> from the navbar</li>
-            <li>Click the upload area and select a JPG or PNG image</li>
-            <li>Supported: JPG, JPEG, PNG — up to 200MB</li>
-            <li>Higher resolution yields more accurate results</li>
-        </ul></div>
-    </div>
-    <div class="step-card">
-        <div class="step-number">02</div>
-        <div class="step-tag">Step Two</div>
-        <div class="step-title">🗂 Fill Case Details</div>
-        <div class="step-desc"><ul>
-            <li>After upload, a case information form appears</li>
-            <li>Enter victim/suspect name and scene location</li>
-            <li>Write a brief crime scene context description</li>
-            <li>All details are embedded in the final PDF report</li>
-        </ul></div>
-    </div>
-    <div class="step-card">
-        <div class="step-number">03</div>
-        <div class="step-tag">Step Three</div>
-        <div class="step-title">⚙ Enhancement First</div>
-        <div class="step-desc"><ul>
-            <li>Use <strong style="color:var(--gold)">Histogram Equalisation</strong> on dark images</li>
-            <li>Increase <strong style="color:var(--gold)">Contrast</strong> for washed-out scenes</li>
-            <li>Apply <strong style="color:var(--gold)">Sharpen</strong> for blurry detail</li>
-            <li>Always enhance before running detection modules</li>
-        </ul></div>
-    </div>
-    <div class="step-card">
-        <div class="step-number">04</div>
-        <div class="step-tag">Step Four</div>
-        <div class="step-title">🌫 Noise Reduction</div>
-        <div class="step-desc"><ul>
-            <li><strong style="color:var(--gold)">Gaussian Blur</strong> for general graininess</li>
-            <li><strong style="color:var(--gold)">Median Filter</strong> for scanned speckle noise</li>
-            <li>Keep kernel small (3-7) to preserve edge detail</li>
-            <li>Edge detection always runs on the clean original</li>
-        </ul></div>
-    </div>
-    <div class="step-card">
-        <div class="step-number">05</div>
-        <div class="step-tag">Step Five</div>
-        <div class="step-title">🩸 Blood Stain Detection</div>
-        <div class="step-desc"><ul>
-            <li>Check <strong style="color:var(--gold)">Enable Color Detection</strong></li>
-            <li>FRESH = bright red | DRIED = dark brownish stains</li>
-            <li>Fine-tune HSV sliders if presets miss stains</li>
-            <li>Coverage and severity rating auto-calculated</li>
-        </ul></div>
-    </div>
-    <div class="step-card">
-        <div class="step-number">06</div>
-        <div class="step-tag">Step Six</div>
-        <div class="step-title">👤 Face and Object Detection</div>
-        <div class="step-desc"><ul>
-            <li>Check <strong style="color:var(--gold)">Detect Faces</strong> for human presence</li>
-            <li>Works on frontal faces, profiles, and angled views</li>
-            <li>Use <strong style="color:var(--gold)">Contours</strong> to detect objects and wounds</li>
-            <li>Circular contours flagged as IMPACT POINT</li>
-        </ul></div>
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.markdown("</div></div>", unsafe_allow_html=True)
+    # one markdown call, so the cards sit inside the grid
+    st.markdown("<div style='padding:0 40px;'><div class='step-grid'>"
+                + "".join(_card(n, tag, title, items) for n, (tag, title, items) in enumerate(STEPS, 1))
+                + "</div></div>", unsafe_allow_html=True)
     tape_divider()
 
-    st.markdown("""
+    boxes = "".join(f"<div class='{kind}-box'><strong>{head}</strong> {text}</div>" for kind, head, text in TIPS)
+    st.markdown(f"""
     <div style="padding:0 40px;">
         <div style="margin:32px 0;">
             <p style="font-family:var(--font-head);font-size:14px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:16px;">
-                ⚡ Pro Tips
+                ⚡ Tips and Limitations
             </p>
-            <div class="tip-box">
-                <strong>Enhancement + Detection combo:</strong> Apply Histogram Equalisation and Sharpen before enabling blood detection — this significantly improves stain visibility on dark or low-contrast scenes.
-            </div>
-            <div class="tip-box">
-                <strong>Chaining techniques:</strong> Multiple modules can run simultaneously. Blood detection and face detection can both be active — stain outlines are composited on top of face detection output automatically.
-            </div>
-            <div class="tip-box">
-                <strong>Impact point detection:</strong> Set Min Contour Area to 100-300 for small bullet holes. Larger values filter out small circular features.
-            </div>
-            <div class="warn-box">
-                <strong>Limitation:</strong> Blood detection accuracy depends on lighting. Images with strong orange/warm lighting may produce false positives. Use HSV sliders to narrow the range manually.
-            </div>
-            <div class="warn-box">
-                <strong>Limitation:</strong> Face detection works best when the face is at least 60x60 pixels. Faces turned completely away cannot be detected by any classical method.
-            </div>
+            {boxes}
         </div>
     </div>
     """, unsafe_allow_html=True)
